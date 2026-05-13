@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PluginTheme File Name Generator</title>
+
+    <style>
+        body { font-family: Arial; padding:40px; background:#f5f5f5; }
+        .box { max-width:450px; margin:auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); margin-bottom:20px; }
+        input, select { width:100%; padding:10px; margin:10px 0; }
+        button { padding:10px; margin:5px 5px 0 0; border:none; border-radius:5px; cursor:pointer; }
+        .generate { background:#007bff; color:#fff; }
+        .reset { background:#dc3545; color:#fff; }
+        .copy { background:#28a745; color:#fff; }
+        #output, #reverseOutput { margin-top:10px; font-weight:bold; }
+    </style>
+</head>
+
+<body>
+
+<!-- Generator 1 -->
+<div class="box">
+    <h3>PluginTheme Generate File Name</h3>
+    <input type="text" id="name" placeholder="Enter name">
+    <input type="text" id="version" placeholder="Enter version">
+    <select id="type">
+        <option value="plugin">Plugin</option>
+        <option value="theme">Theme</option>
+    </select>
+    <button class="generate" id="generate">Generate</button>
+    <button class="reset" id="reset">Reset</button>
+    <button class="copy" id="copyGenerate">Copy</button>
+    <div id="output"></div>
+</div>
+
+<!-- Generator 2 -->
+<div class="box">
+    <h3>PluginTheme Reverse Generator</h3>
+    <input type="text" id="fullName" placeholder="Paste full filename">
+    <button class="generate" id="reverse">Extract</button>
+    <button class="reset" id="reverseReset">Reset</button>
+    <button class="copy" id="copyReverse">Copy</button>
+    <div id="reverseOutput"></div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script>
+    $(document).ready(function(){
+
+        function cleanText(text) {
+            return text.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9._-]/g, '');
+        }
+
+// Generator
+        $('#generate').click(function(){
+            let name = cleanText($('#name').val().trim());
+            let version = cleanText($('#version').val().trim());
+            let type = $('#type').val();
+
+            if(name && version && type){
+                let result = name + '-' + version + '-' + type + '.zip';
+                $('#output').text(result);
+            } else {
+                $('#output').text('Fill all fields');
+            }
+        });
+
+        $('#reset').click(function(){
+            $('#name, #version').val('');
+            $('#type').val('plugin');
+            $('#output').text('');
+        });
+
+        $('#copyGenerate').click(function(){
+            let text = $('#output').text();
+            if(text){
+                navigator.clipboard.writeText(text);
+                alert('Copied Generated Name!');
+            }
+        });
+
+// Reverse Generator
+        $('#reverse').click(function(){
+            let file = $('#fullName').val().trim();
+
+            if(!file) return;
+
+            file = file.replace('.zip','');
+
+            let parts = file.split('-');
+
+            if(parts.length >= 3){
+                let type = parts.pop();
+                let version = parts.pop();
+                let name = parts.join('-');
+
+                $('#reverseOutput').html(
+                    'Name: ' + name + ', ' +
+                    'Version: ' + version + ', ' +
+                    'Type: ' + type
+                    );
+            } else {
+                $('#reverseOutput').text('Invalid format');
+            }
+        });
+
+        $('#reverseReset').click(function(){
+            $('#fullName').val('');
+            $('#reverseOutput').text('');
+        });
+
+        $('#copyReverse').click(function(){
+            let text = $('#reverseOutput').text();
+            if(text){
+                navigator.clipboard.writeText(text);
+                alert('Copied Extracted Data!');
+            }
+        });
+
+    });
+</script>
+
+</body>
+</html>
